@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Супер-редактор HTML/CSS/JS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-run {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .editors-panel {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 10px;
+        }
+
+        .editor-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .editor-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 3px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .editor-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .editor {
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            resize: none;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            outline: none;
+        }
+
+        .html-editor { border-left: 4px solid #e44d26; }
+        .css-editor { border-left: 4px solid #264de4; }
+        .js-editor { border-left: 4px solid #f7df1e; }
+
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-header {
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-content {
+            flex: 1;
+            background: white;
+            border: none;
+            overflow: auto;
+        }
+
+        .status-bar {
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+
+        /* Анимации */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        /* Уведомление */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #51cf66;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <h1>⚡ Супер-редактор HTML/CSS/JS</h1>
+            </div>
+            <div class="controls">
+                <button class="btn btn-run" id="runBtn">
+                    <span>▶ Запуск</span>
+                </button>
+                <button class="btn" id="autoRunBtn">
+                    <span>🔁 Авто-обновление</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="editors-panel">
+                <!-- HTML редактор -->
+                <div class="editor-wrapper">
+                    <div class="editor-header">
+                        <div class="editor-title">
+                            <span>📄 HTML</span>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="icon-btn copy-btn" data-editor="html">📋 Копировать</button>
+                            <button class="icon-btn clear-btn" data-editor="html">🗑️ Очистить</button>
+                        </div>
+                    </div>
+                    <div class="editor-content">
+                        <textarea class="editor html-editor" id="htmlEditor" spellcheck="false"><!DOCTYPE html>
+<html>
+<head>
+    <title>Моя веб-страница</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Добро пожаловать в супер-редактор!</h1>
+        <p>Измените код в любом редакторе и нажмите "Запуск"</p>
+        
+        <div class="demo-section">
+            <button id="demoBtn">Нажми меня!</button>
+            <div id="output">Результат появится здесь...</div>
+        </div>
+        
+        <div class="features">
+            <h2>Возможности редактора:</h2>
+            <ul>
+                <li>Отдельные поля для HTML, CSS, JavaScript</li>
+                <li>Копирование кода из каждого редактора</li>
+                <li>Мгновенный предпросмотр результата</li>
+                <li>Авто-обновление при изменении кода</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html></textarea>
+                    </div>
+                </div>
+
+                <!-- CSS редактор -->
+                <div class="editor-wrapper">
+                    <div class="editor-header">
+                        <div class="editor-title">
+                            <span>🎨 CSS</span>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="icon-btn copy-btn" data-editor="css">📋 Копировать</button>
+                            <button class="icon-btn clear-btn" data-editor="css">🗑️ Очистить</button>
+                        </div>
+                    </div>
+                    <div class="editor-content">
+                        <textarea class="editor css-editor" id="cssEditor" spellcheck="false">body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #34495e;
+    margin: 20px 0 10px 0;
+}
+
+.demo-section {
+    margin: 30px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+#demoBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+#demoBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+#output {
+    margin-top: 15px;
+    padding: 15px;
+    background: #e9ecef;
+    border-radius: 5px;
+    min-height: 50px;
+    border: 1px dashed #adb5bd;
+}
+
+.features {
+    background: #fff3cd;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+}
+
+.features ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.features li {
+    margin: 5px 0;
+    color: #856404;
+}</textarea>
+                    </div>
+                </div>
+
+                <!-- JavaScript редактор -->
+                <div class="editor-wrapper">
+                    <div class="editor-header">
+                        <div class="editor-title">
+                            <span>⚡ JavaScript</span>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="icon-btn copy-btn" data-editor="js">📋 Копировать</button>
+                            <button class="icon-btn clear-btn" data-editor="js">🗑️ Очистить</button>
+                        </div>
+                    </div>
+                    <div class="editor-content">
+                        <textarea class="editor js-editor" id="jsEditor" spellcheck="false">// JavaScript код выполняется автоматически при запуске
+document.addEventListener('DOMContentLoaded', function() {
+    const demoBtn = document.getElementById('demoBtn');
+    const output = document.getElementById('output');
+    
+    // Обработчик кнопки
+    if (demoBtn && output) {
+        demoBtn.addEventListener('click', function() {
+            const messages = [
+                "Отлично! Код работает!",
+                "Вы изменили что-то в редакторе?",
+                "Попробуйте добавить свою функциональность!",
+                "Супер-редактор в действии!",
+                "Вы создали это сами!"
+            ];
+            
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            output.innerHTML = `<strong>${randomMessage}</strong><br>
+                               <small>Время: ${new Date().toLocaleTimeString()}</small>`;
+            
+            // Анимация
+            output.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                output.style.transform = 'scale(1)';
+            }, 300);
+        });
+    }
+    
+    // Добавляем информацию о загрузке
+    const now = new Date();
+    const dateString = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU');
+    
+    const infoElement = document.createElement('div');
+    infoElement.innerHTML = `
+        <div style="margin-top: 20px; padding: 10px; background: #d1ecf1; border-radius: 5px; color: #0c5460;">
+            <strong>Информация:</strong> Страница загружена в ${dateString}
+        </div>
+    `;
+    
+    const container = document.querySelector('.container');
+    if (container) {
+        container.appendChild(infoElement);
+    }
+    
+    console.log('Страница успешно загружена!');
+});</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <div>👁️ Предпросмотр</div>
+                    <div id="statusText" class="success">Готов</div>
+                </div>
+                <iframe class="preview-content" id="previewFrame"></iframe>
+                <div class="status-bar">
+                    <div>Супер-редактор | Отдельные поля для HTML, CSS, JavaScript</div>
+                    <div id="errorMessage"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Текст скопирован!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const htmlEditor = document.getElementById('htmlEditor');
+            const cssEditor = document.getElementById('cssEditor');
+            const jsEditor = document.getElementById('jsEditor');
+            const previewFrame = document.getElementById('previewFrame');
+            const runBtn = document.getElementById('runBtn');
+            const autoRunBtn = document.getElementById('autoRunBtn');
+            const statusText = document.getElementById('statusText');
+            const errorMessage = document.getElementById('errorMessage');
+            const notification = document.getElementById('notification');
+            
+            let autoRunEnabled = false;
+            
+            // Функция обновления предпросмотра
+            function updatePreview() {
+                try {
+                    const html = htmlEditor.value;
+                    const css = cssEditor.value;
+                    const js = jsEditor.value;
+                    
+                    const previewDocument = previewFrame.contentDocument || previewFrame.contentWindow.document;
+                    
+                    previewDocument.open();
+                    previewDocument.write(`
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <style>${css}</style>
+                        </head>
+                        <body>
+                            ${html}
+                            <script>${js}<\/script>
+                        </body>
+                        </html>
+                    `);
+                    previewDocument.close();
+                    
+                    statusText.textContent = 'Успешно';
+                    statusText.className = 'success';
+                    errorMessage.textContent = '';
+                    
+                } catch (error) {
+                    statusText.textContent = 'Ошибка';
+                    statusText.className = 'error';
+                    errorMessage.textContent = error.message;
+                }
+            }
+            
+            // Обработчики кнопок
+            runBtn.addEventListener('click', function() {
+                updatePreview();
+                this.classList.add('pulse');
+                setTimeout(() => this.classList.remove('pulse'), 500);
+            });
+            
+            autoRunBtn.addEventListener('click', function() {
+                autoRunEnabled = !autoRunEnabled;
+                this.innerHTML = autoRunEnabled ? 
+                    '🔁 Авто-обновление: ВКЛ' : 
+                    '🔁 Авто-обновление: ВЫКЛ';
+                this.style.background = autoRunEnabled ? 
+                    'linear-gradient(135deg, #00b09b 0%, #96c93d 100%)' : 
+                    'linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)';
+            });
+            
+            // Авто-обновление при изменении кода
+            [htmlEditor, cssEditor, jsEditor].forEach(editor => {
+                editor.addEventListener('input', function() {
+                    if (autoRunEnabled) {
+                        updatePreview();
+                    }
+                });
+            });
+            
+            // Копирование кода
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const editorType = this.getAttribute('data-editor');
+                    const editor = document.getElementById(editorType + 'Editor');
+                    
+                    editor.select();
+                    document.execCommand('copy');
+                    
+                    // Показываем уведомление
+                    notification.textContent = `${editorType.toUpperCase()} код скопирован!`;
+                    notification.classList.add('show');
+                    
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 2000);
+                });
+            });
+            
+            // Очистка редакторов
+            document.querySelectorAll('.clear-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const editorType = this.getAttribute('data-editor');
+                    const editor = document.getElementById(editorType + 'Editor');
+                    
+                    if (confirm(`Очистить ${editorType.toUpperCase()} редактор?`)) {
+                        editor.value = '';
+                        if (autoRunEnabled) {
+                            updatePreview();
+                        }
+                    }
+                });
+            });
+            
+            // Инициализация
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
